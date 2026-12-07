@@ -354,15 +354,21 @@ loadVersions();
     }
     return Promise.reject('no-subtle');
   }
+  function norm(s){
+    s=String(s==null?'':s);
+    try{ s=s.replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}); }catch(e){}
+    try{ s=s.replace(/\u3000/g,' '); }catch(e){}
+    try{ s=s.replace(/[\s\u200B\u200C\u200D\uFEFF]+/g,''); }catch(e){}
+    return s;
+  }
   function verify(p){
-    // ★ 2026-12-07 二次修复：改为**纯 JS djb2 同步判定**，完全不依赖 crypto.subtle。
-    //   该接口在微信内置/旧版 iOS 上可能抛错或挂起，是「输入口令后打不开」的根因。
-    try{
-      if (djb(p)===DJB) return Promise.resolve(true);
-    }catch(e){}
+    // ★ 2026-12-07：输入归一化（全角数字/空格）+ 纯 JS djb2 同步判定，
+    //   不依赖 crypto.subtle（微信内置/旧版 iOS 上会挂起，是打不开的根因）。
+    var q=norm(p);
+    try{ if (djb(q)===DJB) return Promise.resolve(true); }catch(e){}
     try{
       if (window.crypto && crypto.subtle && window.TextEncoder) {
-        return sha(p).then(function(h){ return h===SHA; }).catch(function(){ return false; });
+        return sha(q).then(function(h){ return h===SHA; }).catch(function(){ return false; });
       }
     }catch(e){}
     return Promise.resolve(false);

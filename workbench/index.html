@@ -6155,19 +6155,24 @@ init();
     }
     return Promise.reject('no-subtle');
   }
+  // ★ 2026-12-07 三次修复：输入归一化。
+  //   iPhone/中文输入法常把数字打成全角（２６０９０１）或混入空格，
+  //   直接算 djb2 必然对不上 → 表现为「口令明明输了却提示不对」。
+  function norm(s){
+    s=String(s==null?'':s);
+    try{ s=s.replace(/[！-～]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}); }catch(e){}
+    try{ s=s.replace(/　/g,' '); }catch(e){}
+    try{ s=s.replace(/[\s​‌‍﻿]+/g,''); }catch(e){}
+    return s;
+  }
   function verify(p){
-    // ★ 2026-12-07 二次修复「输入口令后打不开」：
-    //   上一版用 Promise.race 兜底仍依赖 crypto.subtle 先启动，在微信内置/旧版 iOS
-    //   上该接口可能同步抛错或让整条链断掉。现改为**纯 JS 的 djb2 同步判定**，
-    //   完全不调用 crypto，任何浏览器都必然返回结果，不存在挂起可能。
-    //   SHA-256 仅作可选记录，不参与放行决策。
-    try{
-      if (djb(p)===DJB) return Promise.resolve(true);
-    }catch(e){}
+    var q=norm(p);
+    // 纯 JS djb2 同步判定，完全不依赖 crypto.subtle（该接口在微信/旧 iOS 会挂起）
+    try{ if (djb(q)===DJB) return Promise.resolve(true); }catch(e){}
     // djb2 不匹配时，仅在 crypto 确实可用的情况下再给一次 SHA 机会
     try{
       if (window.crypto && crypto.subtle && window.TextEncoder) {
-        return sha(p).then(function(h){ return h===SHA; }).catch(function(){ return false; });
+        return sha(q).then(function(h){ return h===SHA; }).catch(function(){ return false; });
       }
     }catch(e){}
     return Promise.resolve(false);
@@ -6226,7 +6231,9 @@ init();
   else { try{ document.documentElement.style.overflow='hidden'; }catch(e){} }
   function go(){
     if(go._busy) return; go._busy=true;
-    var v=(inp&&inp.value||'').trim();
+    var raw=(inp&&inp.value||'');
+    try{ window.__lastInput=String(raw); }catch(e){}
+    var v=String(raw).trim();
     if(!v){ if(err) err.textContent='请输入口令'; go._busy=false; return; }
     var done=false;
     function finish(r){
@@ -6257,8 +6264,13 @@ init();
     try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); t.push('localStorage 可写'); }
     catch(e){ t.push('localStorage 不可写 '+e.name); }
     try{ t.push('授权标记 '+(localStorage.getItem('whub_ok')||'无')); }catch(e){}
+    var last=window.__lastInput;
+    if(typeof last==='string'){
+      var codes=[]; for(var ci=0;ci<last.length;ci++){ codes.push(last.charCodeAt(ci)); }
+      t.push('上次输入 len='+last.length+' 码='+codes.join(','));
+    } else { t.push('上次输入 未记录'); }
     var val=(inp&&inp.value||'');
-    t.push('输入长度 '+val.length+(val.length?(' 首字符码 '+val.charCodeAt(0)):''));
+    t.push('当前输入长度 '+val.length);
     t.push('__LK '+(window.__LK?'已定义':'缺失'));
     try{ t.push('渲染错误 '+JSON.stringify(window.__wbErrors||[])); }catch(e){}
     try{ alert(t.join(NL)); }catch(e){}
