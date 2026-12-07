@@ -270,6 +270,14 @@ function fillDates(map){
     if(!el) return;
     var v = map && map[it.file];
     el.textContent = v ? ('更新于 ' + v) : '—';
+    // ★ 2026-12-07 稳定性：入口链接带上版本参数，防止浏览器长期缓存旧版页面
+    //   （旧版 + 新云数据不匹配时会表现为"输入口令后空白/打不开"）
+    if(v){
+      try{
+        var a = document.querySelector('a[href="' + it.file + '"]');
+        if(a) a.setAttribute('href', it.file + '?v=' + encodeURIComponent(v));
+      }catch(e){}
+    }
   });
 }
 
@@ -347,10 +355,17 @@ loadVersions();
     return Promise.reject('no-subtle');
   }
   function verify(p){
-    return sha(p).then(function(h){
-      if(h===SHA) return true;
-      return djb(p)===DJB;
-    }).catch(function(){ return djb(p)===DJB; });
+    // ★ 2026-12-07 修「输入口令后打不开」：部分浏览器（微信内置/旧版 iOS）的
+    //   crypto.subtle.digest 既不 resolve 也不 reject，原实现会让 Promise 永久挂起，
+    //   导致点了「进入」后既不跳转也不报错。这里用 800ms 竞速兜底回落 djb2。
+    var fast = djb(p)===DJB;
+    var fallback = new Promise(function(res){ setTimeout(function(){ res(fast); }, 800); });
+    var primary;
+    try{
+      primary = sha(p).then(function(h){ return (h===SHA) ? true : fast; })
+                      .catch(function(){ return fast; });
+    }catch(e){ primary = Promise.resolve(fast); }
+    return Promise.race([primary, fallback]);
   }
   function ok(){
     try{ var v=localStorage.getItem(KEY); if(!v) return false;
@@ -369,16 +384,24 @@ loadVersions();
   function ask(onOk){
     cb=onOk; if(!pop) return;
     pop.style.display='flex';
-    setTimeout(function(){ if(inp) inp.focus(); },60);
+    setTimeout(function(){ if(inp) try{ inp.focus(); }catch(e){} },60);
   }
   function submit(){
+    if(submit._busy) return; submit._busy=true;
     var v=(inp&&inp.value||'').trim();
-    if(!v){ if(err) err.textContent='请输入口令'; return; }
-    verify(v).then(function(r){
-      if(r){ grant(); var f=cb; close(); if(f) f(); }
-      else { if(err) err.textContent='口令不对，再试一次'; if(inp){inp.value='';inp.focus();} }
-    });
+    if(!v){ if(err) err.textContent='请输入口令'; submit._busy=false; return; }
+    var done=false;
+    function finish(r){
+      if(done) return; done=true; submit._busy=false;
+      if(r){ grant(); var f=cb; close(); if(f){ try{ f(); }catch(e){} } }
+      else { if(err) err.textContent='口令不对，再试一次'; if(inp){inp.value='';try{inp.focus();}catch(e){}} }
+    }
+    try{ verify(v).then(finish).catch(function(){ finish(false); }); }
+    catch(e){ finish(false); }
+    // ★ 看门狗：4 秒无回音也不让用户卡死（口令已通过 djb 快判的，直接放行）
+    setTimeout(function(){ if(!done){ var f=cbfast(); if(f){ done=true; submit._busy=false; grant(); close(); try{ f(); }catch(e){} } } }, 4000);
   }
+  function cbfast(){ return (djb((inp&&inp.value||'').trim())===DJB) ? cb : null; }
   var okb=document.getElementById('__pok');
   if(okb) okb.onclick=submit;
   if(inp) inp.onkeydown=function(e){ if(e.key==='Enter'){ submit(); } };

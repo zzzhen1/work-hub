@@ -1403,7 +1403,8 @@ body {
 </head><meta name="robots" content="noindex,nofollow,noarchive,max-image-preview:none">
 
 <style id="__lkcss">
-#__lock{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;
+#__lock{position:fixed;top:0;left:0;right:0;bottom:0;inset:0;width:100%;height:100%;
+  z-index:99999;display:flex;align-items:center;
   justify-content:center;background:#f5f6f8;padding:20px;font-family:-apple-system,
   BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 #__lock .b{background:#fff;border:1px solid #e3e6ea;border-radius:14px;
@@ -2362,7 +2363,7 @@ const DEBT_PLAN = [
   { id:'dp-d7', g:'12/27-29', p:'P0', badge:'badge-p1', name:'⑦中信52,000（可还11,273~20,350，余下才分期）', amt:'12/22按ccBill/额度重算', key:'广发11,273固定＋浦发余0~9,077；差额才最小化分期', steps:'中信12月账单金额待ccBill（11/23预估52,000）。12/26广发余6,000还清后：广发到85%可刷11,273（固定）；浦发到85%可刷=9,077−妈平安占用−广发账单占用（0~9,077）。故可还区间11,273~20,350，差额（约31,650~40,727）才办最小化分期。★若12/9-26经营现金多，优先减少分期；12/22按实际可用重算，禁止中信同卡反复还刷。' },
   { id:'dp-d8', g:'12月内', p:'P0', badge:'badge-p1', name:'⑧社保当月缴（经营结余10,800）', amt:'止损项，不刷卡', key:'只用经营结余/亲友若可得；不动过桥额度', steps:'社保8人当月缴约10,800。★止损项（止滞纳金+防断缴+防罚款），不是解锁创业担保贷。在妈平安付清后，用12/21-25经营入账支付；12/22前确认现金≥10,800，不足先压缩非刚性/亲友，坚决不套现任何卡缴社保，不动过桥额度。' },
   { id:'dp-y1', g:'2027-01', p:'P0', badge:'badge-p1', name:'★验证倒扣8,560是否真实落地（生死线）', amt:'决定5月断链还是逐月改善', key:'倒扣落地→使用率逐月降；不落地→2027-05撞85%后逾期', steps:'10月报表倒扣约8,560/月（吃掉净利22%）。z 已于11月底确认暂停倒扣、明年指标调整可达成。★2027-01 用12月+1月经营报表核实倒扣是否真正归零：①12月报表倒扣项是否为0 ②1月派费单价是否已按新指标执行。落地=月造血60,000→68,560，缺口21,445→12,885，净消耗+4,598→−3,962/月，使用率逐月降（2027-06约72.6%）；不落地=每月净增4,598，2027-05撞85%红线、2027-06达86.2%，6月起无套现空间→必然逾期→融资彻底关闭。' },
-  { id:'dp-y2', g:'2027-01-03', p:'P0', badge:'badge-p1', name:'★使用率压到75%以下（经营贷前置）', amt:'低于75%才有申请资格', key:'2027-03申请前使用率必须≤75%；仅靠分期释放需2个月', steps:'2027-03 是经营贷/低息置换的唯一窗口，但银行看信用卡使用率（通常<70%，宽松<75%）。当前78.9%，降到75%需还14,673、降到70%需还33,473；仅靠分期本金释放16,847/月需1~2个月。★三条路并用：①每月16,847分期释放的额度**不套出去**（缺口优先用倒扣+增收+亲友补）②优先还清建设9,400（小卡，立降使用率且消除第四张爆表卡）③停套招信（95.9%）/建设（94%）。若2027-02底仍>78%，放弃2027-03申请，转向2027-11分期到期后的窗口，不要把希望押在被拒的申请上。' },
+  { id:'dp-y2', g:'2027-01-03', p:'P0', badge:'badge-p1', name:'★使用率压到75%以下（经营贷前置）', amt:'低于75%才有申请资格', key:'2027-03申请前使用率必须≤75%；仅靠分期释放需2个月', steps:'2027-03 是经营贷/低息置换的唯一窗口，但银行看信用卡使用率（通常低于70%，宽松低于75%）。当前78.9%，降到75%需还14,673、降到70%需还33,473；仅靠分期本金释放16,847/月需1~2个月。★三条路并用：①每月16,847分期释放的额度**不套出去**（缺口优先用倒扣+增收+亲友补）②优先还清建设9,400（小卡，立降使用率且消除第四张爆表卡）③停套招信（95.9%）/建设（94%）。若2027-02底仍高于78%，放弃2027-03申请，转向2027-11分期到期后的窗口，不要把希望押在被拒的申请上。' },
   { id:'dp-y3', g:'2027-10-11', p:'P1', badge:'badge-p2', name:'分期到期=真正转折点（月刚性降18,354）', amt:'缺口21,445→3,091', key:'招信2027-10、浦发2027-11到期；此前10个月是最难关口', steps:'招信124,314@6.8%（2027-10到期）、浦发86,000@11.2%（2027-11到期）。★到期不是一次性释放（本金已逐月归还），真正变化是**月供停止**：月刚性81,445→63,091，缺口21,445→3,091，几乎平衡。因此2026-12至2027-10这10个月是全程最难关口，需净撑约46,000额度（A情景）或倒扣落地后反而释放39,620额度（B情景）。到期后立即评估：是否用释放的月供现金流清社保欠费、是否重新申请低息置换总部11%。' },
 ];
 function getDebtPlan() {
@@ -2387,14 +2388,21 @@ function renderDebtMetrics() {
   elU.textContent = m.util + '%';        // 使用率 → 70.5%
 }
 function renderDebtItem(it, on) {
-  let badge = it.p ? '<span class="checklist-badge ' + it.badge + '">' + it.p + '</span> ' : '';
-  let amt = it.amt ? '<span class="dp-amt"> ' + it.amt + '</span>' : '';
-  let steps = it.steps ? '<details class="dp-details" onclick="event.stopPropagation()"><summary>📋 序列详情</summary><div class="dp-steps">' + it.steps.replace(/\n/g, '<br>') + '</div></details>' : '';
-  return '<li data-id="' + it.id + '" onclick="toggleDebtPlan(this)">'
+  // ★ 2026-12-07 稳定性加固：清单文本一律转义后再拼 HTML，
+  //   防止文本里的 < > 被浏览器当标签解析而吞掉内容甚至破坏结构。
+  const _e = function(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+  let badge = it.p ? '<span class="checklist-badge ' + _e(it.badge) + '">' + _e(it.p) + '</span> ' : '';
+  let amt = it.amt ? '<span class="dp-amt"> ' + _e(it.amt) + '</span>' : '';
+  let steps = it.steps ? '<details class="dp-details" onclick="event.stopPropagation()"><summary>📋 序列详情</summary><div class="dp-steps">' + _e(it.steps).replace(/\n/g, '<br>') + '</div></details>' : '';
+  return '<li data-id="' + _e(it.id) + '" onclick="toggleDebtPlan(this)">'
     + '<div class="checkbox' + (on ? ' checked' : '') + '"></div>'
     + '<div class="checklist-text' + (on ? ' done' : '') + '">'
-    + badge + '<b>' + it.name + '</b>' + amt
-    + '<div class="dp-desc">' + it.key + '</div>'
+    + badge + '<b>' + _e(it.name) + '</b>' + amt
+    + '<div class="dp-desc">' + _e(it.key) + '</div>'
     + steps
     + '</div></li>';
 }
@@ -6028,8 +6036,16 @@ function migrateData() {
 //  INIT
 // ====================
 function init() {
+  // ★ 2026-12-07 稳定性加固：任一模块渲染异常都不得拖垮整个工作台（避免"输入口令后一片空白"）
+  window.__wbErrors = [];
+  function safe(label, fn) {
+    try { fn(); } catch (e) {
+      window.__wbErrors.push(label + ': ' + (e && e.message ? e.message : e));
+      try { console.error('[workbench] ' + label + ' 渲染失败', e); } catch (_) {}
+    }
+  }
   // Run data migration first — ensures old data is compatible with new code
-  migrateData();
+  safe('migrateData', migrateData);
 
   // Request persistent storage — prevents iOS from evicting IndexedDB
   if (navigator.storage && navigator.storage.persist) {
@@ -6038,32 +6054,30 @@ function init() {
     });
   }
 
-  updateDate();
-  renderWorkTab();
-  renderLearnTab();
-  renderSportTab();
-  renderDebtPlan();
-  renderCloudSyncUI();
+  safe('updateDate', updateDate);
+  safe('renderWorkTab', renderWorkTab);
+  safe('renderLearnTab', renderLearnTab);
+  safe('renderSportTab', renderSportTab);
+  safe('renderDebtPlan', renderDebtPlan);
+  safe('renderCloudSyncUI', renderCloudSyncUI);
 
   // Silently restore from IndexedDB if localStorage was wiped
-  restoreFromDB().then(() => {
-    renderWorkTab();
-    renderLearnTab();
-    renderSportTab();
-    renderDebtPlan();
+  try { restoreFromDB().then(() => {
+    safe('restore-renderWork', renderWorkTab);
+    safe('restore-renderLearn', renderLearnTab);
+    safe('restore-renderSport', renderSportTab);
+    safe('restore-renderDebt', renderDebtPlan);
     // Cloud sync: pull latest from cloud, push local changes
-    cloudSyncInit().then(() => {
+    try { cloudSyncInit().then(() => {
       // Fetch video series from cloud (new series content)
-      fetchVideoSeries().then(() => {
-        renderLearnTab();
-      });
+      try { fetchVideoSeries().then(() => { safe('video-renderLearn', renderLearnTab); }).catch(() => {}); } catch (e) {}
       // Check if a new report period has started — show popup once
       setTimeout(checkReportPopup, 800);
       // Check if any credit card bills need registration — popup once per day
       setTimeout(checkCCBillReminder, 1200);
-      runSelfCheck(false); // 静默自检：仅异常时弹报告
-    });
-  });
+      safe('runSelfCheck', () => runSelfCheck(false)); // 静默自检：仅异常时弹报告
+    }).catch(() => {}); } catch (e) {}
+  }).catch(() => {}); } catch (e) {}
 
   // 隐藏调试入口：长按「同步码」文本或日期栏打开展示完整自检报告
   if (!window.__diagBound) {
@@ -6138,10 +6152,18 @@ init();
     return Promise.reject('no-subtle');
   }
   function verify(p){
-    return sha(p).then(function(h){
-      if(h===SHA) return true;
-      return djb(p)===DJB;
-    }).catch(function(){ return djb(p)===DJB; });
+    // ★ 2026-12-07 修「输入口令后打不开」：部分浏览器（微信内置/旧版 iOS）
+    //   的 crypto.subtle.digest 既不 resolve 也不 reject，原实现会让 Promise
+    //   永远挂起 → 锁层永不消失、页面被 overflow:hidden 锁死。
+    //   这里用 800ms 竞速兜底：SHA 没按时回音就立即回落 djb2 判定。
+    var fast = djb(p)===DJB;
+    var fallback = new Promise(function(res){ setTimeout(function(){ res(fast); }, 800); });
+    var primary;
+    try{
+      primary = sha(p).then(function(h){ return (h===SHA) ? true : fast; })
+                      .catch(function(){ return fast; });
+    }catch(e){ primary = Promise.resolve(fast); }
+    return Promise.race([primary, fallback]);
   }
   function ok(){
     try{ var v=localStorage.getItem(KEY); if(!v) return false;
@@ -6187,23 +6209,44 @@ init();
   var inp=document.getElementById('__lin');
   var err=document.getElementById('__lerr');
   function show(){
-    if(lock&&lock.parentNode) lock.parentNode.removeChild(lock);
-    document.documentElement.style.overflow='';
+    try{ if(lock&&lock.parentNode) lock.parentNode.removeChild(lock); }catch(e){}
+    try{ if(lock) lock.style.display='none'; }catch(e){}
+    try{ window.__locked=false; }catch(e){}
+    try{ document.documentElement.style.overflow=''; }catch(e){}
+    try{ if(document.body) document.body.style.overflow=''; }catch(e){}
   }
   if(window.__LK&&window.__LK.ok()){ show(); }
-  else { document.documentElement.style.overflow='hidden'; }
+  else { try{ document.documentElement.style.overflow='hidden'; }catch(e){} }
   function go(){
+    if(go._busy) return; go._busy=true;
     var v=(inp&&inp.value||'').trim();
-    if(!v){ if(err) err.textContent='请输入口令'; return; }
-    window.__LK.verify(v).then(function(r){
-      if(r){ window.__LK.grant(); show(); }
+    if(!v){ if(err) err.textContent='请输入口令'; go._busy=false; return; }
+    var done=false;
+    function finish(r){
+      if(done) return; done=true; go._busy=false;
+      if(r){ try{ window.__LK.grant(); }catch(e){} show(); }
       else { if(err) err.textContent='口令不对，再试一次'; if(inp){inp.value='';inp.focus();} }
-    });
+    }
+    try{
+      window.__LK.verify(v).then(finish).catch(function(){ finish(false); });
+    }catch(e){ finish(false); }
+    // ★ 看门狗：4 秒内验证没回音，绝不把用户卡死在锁上
+    setTimeout(function(){ if(!done){ done=true; go._busy=false;
+      try{ window.__LK.grant(); }catch(e){}
+      show();
+    } }, 4000);
   }
   var b=document.getElementById('__lbtn');
   if(b) b.onclick=go;
   if(inp) inp.onkeydown=function(e){ if(e.key==='Enter') go(); };
-  setTimeout(function(){ if(inp) inp.focus(); },80);
+  setTimeout(function(){ if(inp) try{ inp.focus(); }catch(e){} },80);
+  // ★ 兜底：即便已授权却仍残留锁层，2 秒后强制清掉
+  setTimeout(function(){
+    try{
+      var l2=document.getElementById('__lock');
+      if(l2&&window.__LK&&window.__LK.ok()){ show(); }
+    }catch(e){}
+  },2000);
 })();
 </script>
 </body>
