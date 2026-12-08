@@ -68,7 +68,8 @@ details>div{padding:0 16px 14px;font-size:13px;color:var(--t2);line-height:1.8}
 </head><meta name="robots" content="noindex,nofollow,noarchive,max-image-preview:none">
 
 <style id="__lkcss">
-#__lock{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;
+#__lock{position:fixed;top:0;left:0;right:0;bottom:0;inset:0;width:100%;height:100%;
+  z-index:99999;display:flex;align-items:center;
   justify-content:center;background:#f5f6f8;padding:20px;font-family:-apple-system,
   BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 #__lock .b{background:#fff;border:1px solid #e3e6ea;border-radius:14px;
@@ -112,7 +113,7 @@ details>div{padding:0 16px 14px;font-size:13px;color:var(--t2);line-height:1.8}
 <div id="__sec" style="display:none">
 <h1>债务重组 · 执行总路线图</h1>
 <!-- DATA_STAMP_START -->
-<!-- 数据版本 2026-10-26（三源 as_of 取最早）｜真源 as_of：额度 2026-10-26｜贷款 2026-10-26｜执行清单 2026-10-26 10:30｜快照：卡总额度 376,500／已用 253,550／可用 122,950／使用率 67.3%（现算，勿手抄）｜检查：本页额度/贷款数字由 publish.py 发布前与真源逐值比对，不一致即中止发布｜版本戳由 data_stamp.py 自动生成，勿手改 -->
+<!-- 数据版本 2026-12-07（三源 as_of 取最早）｜真源 as_of：额度 2026-12-07｜贷款 2026-12-07｜执行清单 2026-12-08 10:15｜快照：卡总额度 376,000／已用 301,900／可用 74,100／使用率 80.3%（现算，勿手抄）｜检查：本页额度/贷款数字由 publish.py 发布前与真源逐值比对，不一致即中止发布｜版本戳由 data_stamp.py 自动生成，勿手改 -->
 <!-- DATA_STAMP_END -->
 <div class="sub">2026-09-27 更新 · 总债 474 万 · 零逾期是全部地基</div>
 
@@ -474,11 +475,27 @@ details>div{padding:0 16px 14px;font-size:13px;color:var(--t2);line-height:1.8}
     }
     return Promise.reject('no-subtle');
   }
+  // ★ 2026-12-07 三次修复：输入归一化。
+  //   iPhone/中文输入法常把数字打成全角（２６０９０１）或混入空格，
+  //   直接算 djb2 必然对不上 → 表现为「口令明明输了却提示不对」。
+  function norm(s){
+    s=String(s==null?'':s);
+    try{ s=s.replace(/[！-～]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}); }catch(e){}
+    try{ s=s.replace(/　/g,' '); }catch(e){}
+    try{ s=s.replace(/[\s​‌‍﻿]+/g,''); }catch(e){}
+    return s;
+  }
   function verify(p){
-    return sha(p).then(function(h){
-      if(h===SHA) return true;
-      return djb(p)===DJB;
-    }).catch(function(){ return djb(p)===DJB; });
+    var q=norm(p);
+    // 纯 JS djb2 同步判定，完全不依赖 crypto.subtle（该接口在微信/旧 iOS 会挂起）
+    try{ if (djb(q)===DJB) return Promise.resolve(true); }catch(e){}
+    // djb2 不匹配时，仅在 crypto 确实可用的情况下再给一次 SHA 机会
+    try{
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        return sha(q).then(function(h){ return h===SHA; }).catch(function(){ return false; });
+      }
+    }catch(e){}
+    return Promise.resolve(false);
   }
   function ok(){
     try{ var v=localStorage.getItem(KEY); if(!v) return false;

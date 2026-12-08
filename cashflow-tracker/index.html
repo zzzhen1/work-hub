@@ -72,7 +72,8 @@ table.brk td:last-child{text-align:right;font-weight:600}
 </head><meta name="robots" content="noindex,nofollow,noarchive,max-image-preview:none">
 
 <style id="__lkcss">
-#__lock{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;
+#__lock{position:fixed;top:0;left:0;right:0;bottom:0;inset:0;width:100%;height:100%;
+  z-index:99999;display:flex;align-items:center;
   justify-content:center;background:#f5f6f8;padding:20px;font-family:-apple-system,
   BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 #__lock .b{background:#fff;border:1px solid #e3e6ea;border-radius:14px;
@@ -482,11 +483,27 @@ ref.innerHTML=["in","out","debt","xfer"].flatMap(t=>CATS[t].map(c=>"<tr><td>"+c+
     }
     return Promise.reject('no-subtle');
   }
+  // ★ 2026-12-07 三次修复：输入归一化。
+  //   iPhone/中文输入法常把数字打成全角（２６０９０１）或混入空格，
+  //   直接算 djb2 必然对不上 → 表现为「口令明明输了却提示不对」。
+  function norm(s){
+    s=String(s==null?'':s);
+    try{ s=s.replace(/[！-～]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}); }catch(e){}
+    try{ s=s.replace(/　/g,' '); }catch(e){}
+    try{ s=s.replace(/[\s​‌‍﻿]+/g,''); }catch(e){}
+    return s;
+  }
   function verify(p){
-    return sha(p).then(function(h){
-      if(h===SHA) return true;
-      return djb(p)===DJB;
-    }).catch(function(){ return djb(p)===DJB; });
+    var q=norm(p);
+    // 纯 JS djb2 同步判定，完全不依赖 crypto.subtle（该接口在微信/旧 iOS 会挂起）
+    try{ if (djb(q)===DJB) return Promise.resolve(true); }catch(e){}
+    // djb2 不匹配时，仅在 crypto 确实可用的情况下再给一次 SHA 机会
+    try{
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        return sha(q).then(function(h){ return h===SHA; }).catch(function(){ return false; });
+      }
+    }catch(e){}
+    return Promise.resolve(false);
   }
   function ok(){
     try{ var v=localStorage.getItem(KEY); if(!v) return false;
