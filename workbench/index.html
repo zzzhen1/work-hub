@@ -222,9 +222,12 @@ body {
 .dm-item { flex: 1; background: var(--accent-light); border-radius: 10px; padding: 10px 4px; text-align: center; }
 .dm-item.red { background: var(--red-light); }
 .dm-item.orange { background: var(--orange-light); }
+.dm-item.green { background: var(--green-light); }
 .dm-val { font-size: 15px; font-weight: 700; color: var(--accent); letter-spacing: -0.3px; }
 .dm-item.red .dm-val { color: var(--red); }
 .dm-item.orange .dm-val { color: var(--orange); }
+.dm-item.green .dm-val { color: var(--green); }
+.dm-eq { font-size: 11px; color: var(--text-secondary); margin-top: 8px; line-height: 1.55; }
 .dm-label { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
 .dp-amt { font-size: 12px; color: var(--green); font-weight: 600; }
 .dp-desc { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
@@ -1844,9 +1847,14 @@ CREATE POLICY "allow_all" ON workbench_data
     <div class="card">
       <div class="debt-metrics">
         <div class="dm-item"><div class="dm-val" id="dm-monthly">—</div><div class="dm-label">月刚性</div></div>
-        <div class="dm-item red"><div class="dm-val" id="dm-gap">—</div><div class="dm-label">月缺口</div></div>
-        <div class="dm-item orange"><div class="dm-val" id="dm-util">—</div><div class="dm-label">使用率</div></div>
+        <div class="dm-item green"><div class="dm-val" id="dm-op">—</div><div class="dm-label" id="dm-op-label">经营利润</div></div>
+        <div class="dm-item orange"><div class="dm-val" id="dm-turn">—</div><div class="dm-label">靠周转补</div></div>
       </div>
+      <div class="debt-metrics" style="margin-top:8px;">
+        <div class="dm-item red"><div class="dm-val" id="dm-gap">—</div><div class="dm-label">真缺口</div></div>
+        <div class="dm-item"><div class="dm-val" id="dm-util">—</div><div class="dm-label">使用率</div></div>
+      </div>
+      <div class="dm-eq" id="dm-eq">—</div>
       <div class="progress-wrap">
         <div class="progress-label"><span>执行进度</span><span id="debtPlanPct">0/12</span></div>
         <div class="progress-bar"><div class="progress-fill" id="debtPlanBar" style="width:0%"></div></div>
@@ -2342,7 +2350,7 @@ function toggleCheck(el) {
 }
 
 // ===== 债务执行路线 =====
-const DEBT_METRICS = { monthly: 81445, gap: 12885, util: 80.3, income: 68560, asOf: '2026-12-07' };
+const DEBT_METRICS = { monthly: 81445, gap: 12885, util: 80.3, income: 68560, op: 25015, opMonth: '2026-11', turn: 43545, realGap: 12885, asOf: '2026-12-07' };
 
 const LOAN_METRICS = { zb: { monthly: 5000, repayDay: 15, remainingPeriods: 36, remainingAmount: 521794 }, wz: { monthly: 16291, repayDay: 4, remainingPeriods: 19, remainingAmount: 292254 } };
 
@@ -2388,11 +2396,29 @@ function renderDebtMetrics() {
   const elM = document.getElementById('dm-monthly');
   const elG = document.getElementById('dm-gap');
   const elU = document.getElementById('dm-util');
+  const elOp = document.getElementById('dm-op');
+  const elT = document.getElementById('dm-turn');
+  const elEq = document.getElementById('dm-eq');
+  const elOpL = document.getElementById('dm-op-label');
   if (!elM || !elG || !elU) return;
   if (!m) { elM.textContent = '—'; elG.textContent = '—'; elU.textContent = '—'; return; }
-  elM.textContent = fmtWan(m.monthly);   // 月刚性 → 8.25万
-  elG.textContent = fmtWan(m.gap);       // 月缺口 → 2.25万
-  elU.textContent = m.util + '%';        // 使用率 → 70.5%
+  elM.textContent = fmtWan(m.monthly);   // 月刚性 → 8.14万
+  elG.textContent = fmtWan(m.gap);       // 真缺口 → 1.29万
+  elU.textContent = m.util + '%';        // 使用率 → 80.3%
+  // ★ 2026-12-08 z 定：经营利润 与 靠周转补 必须同时可见，否则复盘会误判在赚钱
+  if (elOp) elOp.textContent = (m.op != null && m.op > 0) ? fmtWan(m.op) : '—';
+  if (elT) elT.textContent = (m.turn != null) ? (m.turn >= 0 ? fmtWan(m.turn) : '0') : '—';
+  if (elOpL && m.opMonth) elOpL.textContent = '经营利润 ' + String(m.opMonth).slice(5);
+  if (elEq) {
+    if (m.op > 0) {
+      elEq.innerHTML = '月刚性 ' + fmtWan(m.monthly) + ' = 经营赚 ' + fmtWan(m.op)
+        + ' ＋ 账期/额度<b>借</b> ' + fmtWan(Math.max(0, m.turn))
+        + ' ＋ 真缺口 ' + fmtWan(m.gap)
+        + '　<span style="color:var(--orange)">「借」的部分不是利润，最终要还</span>';
+    } else {
+      elEq.textContent = '月刚性 ' + fmtWan(m.monthly) + '；真缺口 ' + fmtWan(m.gap) + '（经营利润待经营报表更新）';
+    }
+  }
 }
 function renderDebtItem(it, on) {
   // ★ 2026-12-07 稳定性加固：清单文本一律转义后再拼 HTML，
